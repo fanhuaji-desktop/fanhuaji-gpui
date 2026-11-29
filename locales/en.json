@@ -228,6 +228,7 @@
   "update.downloadAvailable": "New version {version} available. Download it from GitHub Releases.",
   "files.tooMany": "Added the first {count} files only.",
   "files.unreadable": "Couldn't read {error}",
+  "errors.UPDATE_RATE_LIMITED": "GitHub is limiting update checks for now. Please try again later.",
   "errors.UPDATE_SIGNATURE_INVALID": "The update's signature doesn't match, so it was not installed: {detail}",
   "errors.UPDATE_INSTALL_FAILED": "Couldn't install the update: {detail}"
 }

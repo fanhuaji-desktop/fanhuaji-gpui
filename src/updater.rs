@@ -108,6 +108,10 @@ pub async fn check(client: &reqwest::Client, current: &str) -> Result<Option<Rel
     if resp.status() == reqwest::StatusCode::NOT_FOUND {
         return Ok(None);
     }
+    // Unauthenticated API calls are capped at 60 an hour per IP, shared by everyone behind it.
+    if matches!(resp.status().as_u16(), 403 | 429) {
+        return Err("UPDATE_RATE_LIMITED".into());
+    }
     if !resp.status().is_success() {
         return Err(format!("HTTP_ERROR:{}", resp.status().as_u16()));
     }

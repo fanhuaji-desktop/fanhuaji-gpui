@@ -228,6 +228,7 @@
   "update.downloadAvailable": "发现新版本 {version}，请前往 GitHub Releases 下载。",
   "files.tooMany": "只加入了前 {count} 个文件。",
   "files.unreadable": "无法读取 {error}",
+  "errors.UPDATE_RATE_LIMITED": "GitHub 暂时限制查询次数，请稍后再试。",
   "errors.UPDATE_SIGNATURE_INVALID": "更新文件的签名不符，已停止安装：{detail}",
   "errors.UPDATE_INSTALL_FAILED": "无法安装更新：{detail}"
 }
