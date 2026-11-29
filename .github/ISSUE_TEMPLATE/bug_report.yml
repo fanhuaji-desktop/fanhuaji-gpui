@@ -1,0 +1,36 @@
+name: Bug report / 問題回報
+description: Something doesn't work / 有東西不正常
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App version / 版本
+      description: Settings → About / 設定 → 關於
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / 平台
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows x86_64
+        - Linux x86_64
+        - Linux ARM64
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS version / 系統版本
+      placeholder: "macOS 15.2 / Windows 11 24H2 / Ubuntu 24.04 (Wayland)"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / 發生了什麼
+      description: Steps, what you expected, what you saw. Include the error message and file type (srt, epub…). / 操作步驟、預期結果、實際結果，附上錯誤訊息與檔案類型（srt、epub…）。
+    validations:
+      required: true

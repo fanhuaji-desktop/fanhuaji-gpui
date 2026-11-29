@@ -1,5 +1,9 @@
 # 繁化姬 GPUI
 
+English | [正體中文](README.zh-TW.md)
+
+[![CI](https://github.com/fanhuaji-desktop/fanhuaji-gpui/actions/workflows/ci.yml/badge.svg)](https://github.com/fanhuaji-desktop/fanhuaji-gpui/actions/workflows/ci.yml)
+
 [繁化姬](https://zhconvert.org) desktop app built with [GPUI](https://gpui.rs): a native
 Rust rewrite of [fanhuaji-tauri](https://github.com/fanhuaji-desktop/fanhuaji-tauri) with no
 WebView. It converts Chinese text files (txt, srt, ass, lrc, vtt, csv, json, xml, html, md,
@@ -8,8 +12,12 @@ epub) between Traditional and Simplified variants through the zhconvert.org API.
 The API client, chunking, encoding detection, EPUB handling and backups come from the
 Tauri repo's `fanhuaji-core` crate, so both apps share one backend.
 
-> This is a third-party client, not an official Fanhuaji product. It is an early port; the
-> [Tauri edition](https://github.com/fanhuaji-desktop/fanhuaji-tauri) is the stable one.
+> This is a third-party client, not an official Fanhuaji product.
+>
+> **Beta:** this edition is in public testing. Please report problems in
+> [Issues](https://github.com/fanhuaji-desktop/fanhuaji-gpui/issues/new/choose). For
+> everyday use, the [Tauri edition](https://github.com/fanhuaji-desktop/fanhuaji-tauri) is
+> the stable one.
 
 ## Download
 
@@ -36,6 +44,23 @@ The app is not signed, so the system warns before the first launch.
   Security**, and click **Open Anyway** next to "Fanhuaji was blocked". Or run
   `xattr -cr /Applications/Fanhuaji.app` in Terminal.
 - **Windows** SmartScreen says it protected your PC. Click **More info → Run anyway**.
+
+## Features
+
+- Drop files or folders to convert them right away (or turn auto-convert off and press Convert)
+- Supports txt, srt, ass, ssa, lrc, vtt, sub, csv, tsv, json, xml, html, md, nfo and **epub**
+- EPUB conversion chapter by chapter, keeping structure, CSS and images
+- Line-by-line preview of the original and the result, with every change marked (not for EPUB)
+- Overwriting the original backs it up first, so **Undo** can put it back until you quit
+- Stop a batch in progress, retry failed files, remove single files or clear finished ones
+- Keyboard-friendly: arrow keys move through files, ⌘/Ctrl+O adds files, ⌘/Ctrl+Enter converts
+- Conversion modes: Traditional, Simplified, Taiwan, Hong Kong, China, Bopomofo, Pinyin, Mars and more
+- Dictionary module settings (auto / enabled / disabled)
+- Custom replacement rules (pre-conversion, post-conversion, protected terms)
+- Custom output folder and file naming (automatic, custom suffix, or overwrite the original)
+- Settings are remembered across restarts
+- Interface in English, Traditional Chinese and Simplified Chinese; light, dark or system theme
+- In-app update with signed downloads
 
 ## Build
 
@@ -87,8 +112,9 @@ The pure modules were ported test-first from the Tauri app's vitest suites.
   access to its folder; otherwise the error shows and the release page is a click away).
   There is no installer: Windows and Linux ship a bare executable in a zip.
 - Packaging: unsigned, so macOS Gatekeeper and Windows SmartScreen warn on first launch.
-- The file dialog has no type filter (GPUI's prompt doesn't take one); unsupported files
-  are skipped when added.
+- The file dialog has no type filter (GPUI's prompt doesn't take one). As in the Tauri
+  app, files you drop or pick are queued whatever their extension, and files that aren't
+  text fail with an error.
 - Dropped or picked folders are expanded to their supported files, subfolders included
   (hidden entries skipped, at most 1000 files per drop). The Tauri app queues the folder
   itself, which then fails to convert.
