@@ -32,6 +32,19 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <array><string>zh_TW</string><string>zh_CN</string><string>en</string></array>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <!-- Lets files and folders be dropped on the Dock icon or opened with the app. Any data,
+       as files dropped on the window are queued whatever their extension; Alternate rank
+       so it never becomes the default app for a type. -->
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Text or folder</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array><string>public.data</string><string>public.folder</string></array>
+    </dict>
+  </array>
 </dict>
 </plist>
 PLIST

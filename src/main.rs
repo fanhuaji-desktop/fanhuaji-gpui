@@ -1129,68 +1129,88 @@ fn main() {
         .build()
         .expect("HTTP client");
 
-    gpui_platform::application()
-        .with_assets(gpui_kit_assets::AllAssets)
-        .run(move |cx: &mut App| {
-            gpui_component::init(cx);
-            #[cfg(target_os = "macos")]
-            set_dock_icon();
-            let [open, convert, settings, quit, minimize, fullscreen] = KEYS;
-            cx.bind_keys([
-                KeyBinding::new("up", SelectPrev, Some("FileList")),
-                KeyBinding::new("down", SelectNext, Some("FileList")),
-                KeyBinding::new("backspace", RemoveSelected, Some("FileList")),
-                KeyBinding::new("delete", RemoveSelected, Some("FileList")),
-                KeyBinding::new("escape", CloseSettings, Some("FileList")),
-                KeyBinding::new(open, OpenFiles, None),
-                KeyBinding::new(convert, Convert, None),
-                KeyBinding::new(settings, OpenSettings, None),
-                KeyBinding::new(quit, Quit, None),
-                KeyBinding::new(minimize, Minimize, None),
-                KeyBinding::new(fullscreen, ToggleFullscreen, None),
-            ]);
-            // Reached when focus is outside the view: still ask before dropping work or Undo.
-            cx.on_action(|_: &Quit, cx| {
-                let view = cx.try_global::<MainView>().and_then(|v| v.0.upgrade());
-                let window = cx.windows().first().copied();
-                if let (Some(view), Some(window)) = (view, window) {
-                    let _ = window.update(cx, |_, window, cx| {
-                        view.update(cx, |app, cx| app.request_quit(window, cx))
-                    });
-                } else {
-                    cx.quit();
-                }
-            });
-
-            let bounds = Bounds::centered(None, size(px(1080.), px(720.)), cx);
-            cx.open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(bounds)),
-                    titlebar: Some(TitlebarOptions {
-                        title: Some("Fanhuaji".into()),
-                        ..Default::default()
-                    }),
-                    ..Default::default()
-                },
-                |window, cx| {
-                    let app = cx.new(|cx| {
-                        Fanhuaji::new(config.join("settings.json"), client, backups, window, cx)
-                    });
-                    // The locale is known now; set what depends on it.
-                    window.set_window_title(&window_title());
-                    cx.set_menus(menus());
-                    cx.set_global(MainView(app.downgrade()));
-                    let handle = app.clone();
-                    window.on_window_should_close(cx, move |window, cx| {
-                        handle.update(cx, |app, cx| app.request_quit(window, cx));
-                        false
-                    });
-                    cx.new(|cx| Root::new(app, window, cx))
-                },
-            )
-            .unwrap();
-            cx.activate(true);
+    let application = gpui_platform::application().with_assets(gpui_kit_assets::AllAssets);
+    // Files dropped on the Dock icon (or opened with the app) arrive as file:// URLs, possibly
+    // before the window exists; the channel holds them until the view is ready.
+    let (opened_tx, mut opened) = tokio::sync::mpsc::unbounded_channel::<Vec<String>>();
+    application.on_open_urls(move |urls| {
+        let _ = opened_tx.send(urls);
+    });
+    application.run(move |cx: &mut App| {
+        gpui_component::init(cx);
+        #[cfg(target_os = "macos")]
+        set_dock_icon();
+        let [open, convert, settings, quit, minimize, fullscreen] = KEYS;
+        cx.bind_keys([
+            KeyBinding::new("up", SelectPrev, Some("FileList")),
+            KeyBinding::new("down", SelectNext, Some("FileList")),
+            KeyBinding::new("backspace", RemoveSelected, Some("FileList")),
+            KeyBinding::new("delete", RemoveSelected, Some("FileList")),
+            KeyBinding::new("escape", CloseSettings, Some("FileList")),
+            KeyBinding::new(open, OpenFiles, None),
+            KeyBinding::new(convert, Convert, None),
+            KeyBinding::new(settings, OpenSettings, None),
+            KeyBinding::new(quit, Quit, None),
+            KeyBinding::new(minimize, Minimize, None),
+            KeyBinding::new(fullscreen, ToggleFullscreen, None),
+        ]);
+        // Reached when focus is outside the view: still ask before dropping work or Undo.
+        cx.on_action(|_: &Quit, cx| {
+            let view = cx.try_global::<MainView>().and_then(|v| v.0.upgrade());
+            let window = cx.windows().first().copied();
+            if let (Some(view), Some(window)) = (view, window) {
+                let _ = window.update(cx, |_, window, cx| {
+                    view.update(cx, |app, cx| app.request_quit(window, cx))
+                });
+            } else {
+                cx.quit();
+            }
         });
+
+        let bounds = Bounds::centered(None, size(px(1080.), px(720.)), cx);
+        cx.open_window(
+            WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                titlebar: Some(TitlebarOptions {
+                    title: Some("Fanhuaji".into()),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+            |window, cx| {
+                let app = cx.new(|cx| {
+                    Fanhuaji::new(config.join("settings.json"), client, backups, window, cx)
+                });
+                // The locale is known now; set what depends on it.
+                window.set_window_title(&window_title());
+                cx.set_menus(menus());
+                cx.set_global(MainView(app.downgrade()));
+                let handle = app.clone();
+                window.on_window_should_close(cx, move |window, cx| {
+                    handle.update(cx, |app, cx| app.request_quit(window, cx));
+                    false
+                });
+                cx.new(|cx| Root::new(app, window, cx))
+            },
+        )
+        .unwrap();
+        cx.activate(true);
+        cx.spawn(async move |cx| {
+            while let Some(urls) = opened.recv().await {
+                let paths: Vec<PathBuf> = urls
+                    .iter()
+                    .filter_map(|u| reqwest::Url::parse(u).ok()?.to_file_path().ok())
+                    .collect();
+                cx.update(|cx| {
+                    cx.activate(true);
+                    if let Some(view) = cx.try_global::<MainView>().and_then(|v| v.0.upgrade()) {
+                        view.update(cx, |app, cx| app.add_paths(&paths, cx));
+                    }
+                });
+            }
+        })
+        .detach();
+    });
 }
 
 #[cfg(test)]
