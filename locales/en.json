@@ -7,7 +7,7 @@
   "drop.releaseConvert": "Release to convert to {mode}",
   "drop.releaseOverwrite": "Release to convert to {mode} and overwrite the originals (undo until you quit)",
   "drop.shortcut": "or press {key} to choose files",
-  "drop.formats": "Supports TXT, SRT, ASS, LRC, VTT, CSV, JSON, XML, HTML, MD, EPUB",
+  "drop.formats": "Supports TXT, SRT, ASS, LRC, VTT, CSV, JSON, XML, HTML, MD, NFO, EPUB",
 
   "files.addMore": "Add more files",
 
@@ -227,6 +227,7 @@
   "modules.loadFailed": "Couldn't load the module list: {error}",
   "update.downloadAvailable": "New version {version} available. Download it from GitHub Releases.",
   "files.tooMany": "Added the first {count} files only.",
+  "files.unreadable": "Couldn't read {error}",
   "errors.UPDATE_SIGNATURE_INVALID": "The update's signature doesn't match, so it was not installed: {detail}",
   "errors.UPDATE_INSTALL_FAILED": "Couldn't install the update: {detail}"
 }

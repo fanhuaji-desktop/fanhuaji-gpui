@@ -7,7 +7,7 @@
   "drop.releaseConvert": "松开后以{mode}转换",
   "drop.releaseOverwrite": "松开后以{mode}转换并覆盖原文件（退出 App 前可恢复）",
   "drop.shortcut": "或按 {key} 选择文件",
-  "drop.formats": "支持 TXT、SRT、ASS、LRC、VTT、CSV、JSON、XML、HTML、MD、EPUB",
+  "drop.formats": "支持 TXT、SRT、ASS、LRC、VTT、CSV、JSON、XML、HTML、MD、NFO、EPUB",
 
   "files.addMore": "添加更多文件",
 
@@ -227,6 +227,7 @@
   "modules.loadFailed": "无法加载模块列表：{error}",
   "update.downloadAvailable": "发现新版本 {version}，请前往 GitHub Releases 下载。",
   "files.tooMany": "只加入了前 {count} 个文件。",
+  "files.unreadable": "无法读取 {error}",
   "errors.UPDATE_SIGNATURE_INVALID": "更新文件的签名不符，已停止安装：{detail}",
   "errors.UPDATE_INSTALL_FAILED": "无法安装更新：{detail}"
 }

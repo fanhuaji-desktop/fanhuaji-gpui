@@ -56,7 +56,7 @@ const SIMPLIFIED_CONVERTERS: &[&str] = &["Simplified", "China", "WikiSimplified"
 
 const SUPPORTED: &[&str] = &[
     "txt", "srt", "ass", "ssa", "lrc", "vtt", "sub", "csv", "tsv", "json", "xml", "html", "htm",
-    "md", "epub",
+    "md", "nfo", "epub",
 ];
 
 /// Open files, convert, settings, quit, minimize, fullscreen.
@@ -612,17 +612,27 @@ impl Fanhuaji {
         let paths = paths.to_vec();
         let job = RT.spawn_blocking(move || files::expand(&paths, files::MAX_FILES));
         cx.spawn(async move |this, cx| {
-            if let Ok((found, cut)) = job.await {
-                let _ = this.update(cx, |app, cx| app.add_found(found, cut, cx));
+            if let Ok((found, cut, unreadable)) = job.await {
+                let _ = this.update(cx, |app, cx| app.add_found(found, cut, unreadable, cx));
             }
         })
         .detach();
     }
 
-    fn add_found(&mut self, found: Vec<PathBuf>, cut: bool, cx: &mut Context<Self>) {
+    fn add_found(
+        &mut self,
+        found: Vec<PathBuf>,
+        cut: bool,
+        unreadable: Option<String>,
+        cx: &mut Context<Self>,
+    ) {
         self.armed = None;
         let mut first_added = None;
-        self.notice = cut.then(|| tp("files.tooMany", &[("count", &files::MAX_FILES.to_string())]));
+        self.notice = unreadable
+            .map(|error| tp("files.unreadable", &[("error", &error)]))
+            .or_else(|| {
+                cut.then(|| tp("files.tooMany", &[("count", &files::MAX_FILES.to_string())]))
+            });
         for path in found {
             if self.queue.add(path) && first_added.is_none() {
                 first_added = self.queue.files.last().map(|f| f.id);
