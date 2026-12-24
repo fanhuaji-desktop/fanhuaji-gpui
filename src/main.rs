@@ -1168,7 +1168,7 @@ fn main() {
         });
 
         let bounds = Bounds::centered(None, size(px(1080.), px(720.)), cx);
-        cx.open_window(
+        let window = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 titlebar: Some(TitlebarOptions {
@@ -1177,7 +1177,7 @@ fn main() {
                 }),
                 ..Default::default()
             },
-            |window, cx| {
+            move |window, cx| {
                 let app = cx.new(|cx| {
                     Fanhuaji::new(config.join("settings.json"), client, backups, window, cx)
                 });
@@ -1192,10 +1192,11 @@ fn main() {
                 });
                 cx.new(|cx| Root::new(app, window, cx))
             },
-        )
-        .unwrap();
+        );
         cx.activate(true);
         cx.spawn(async move |cx| {
+            // Opened files need the view, which exists only once the window has opened.
+            window.await.expect("main window");
             while let Some(urls) = opened.recv().await {
                 let paths: Vec<PathBuf> = urls
                     .iter()

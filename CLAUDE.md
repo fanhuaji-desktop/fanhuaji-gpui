@@ -22,8 +22,9 @@ system deps are listed in `.github/workflows/ci.yml`.
 
 ## Dependencies to be careful with
 
-- `gpui`, `gpui_platform` (`gpui-pre*` =0.3.12) and `gpui-component` are pinned exactly and
-  must move together: gpui-component pins the gpui-pre snapshot.
+- `gpui`, `gpui_platform`, `gpui-component` and `gpui-kit-assets` are pinned exactly and must
+  move together: gpui-component pins the gpui version. Its 1.x API is stable, but gpui is
+  still 0.x and can change in any gpui-component minor release.
 - The `font-kit` feature on `gpui_platform` is required on macOS or no text renders.
 - `fanhuaji-core` is a git dependency on the Tauri repo's `main` branch. It owns the API
   client, chunking, encoding detection, EPUB handling and backups — backend changes belong
